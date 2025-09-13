@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梅花易数 · 在线起卦</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e8e8e8;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .start-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .start-button:active {
+            transform: translateY(0);
+        }
+        
+        .hexagrams-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .hexagram-card {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .hexagram-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .hexagram-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .hexagram-name {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 10px;
+            background: linear-gradient(135deg, #f8f9ff, #e8ecff);
+            border-radius: 10px;
+        }
+        
+        .yao-container {
+            margin: 20px 0;
+            line-height: 2;
+        }
+        
+        .yao {
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            letter-spacing: 2px;
+            color: #333;
+        }
+        
+        .yao.yang {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .yao.yin {
+            color: #3498db;
+        }
+        
+        .info-text {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .summary {
+            text-align: center;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9ff, #e8ecff);
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .summary h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .dongyao {
+            font-size: 1.5em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .contact {
+            color: #666;
+            font-style: italic;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .numbers {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        
+        .number-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .hexagrams-container {
+                flex-direction: column;
+            }
+            
+            .hexagram-card {
+                min-width: auto;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌸 梅花易数 · 在线起卦</h1>
+            <p>传承千年智慧，洞悉天地玄机</p>
+        </div>
+        
+        <div class="button-container">
+            <button class="start-button" onclick="startDivination()">
+                🎲 开始起卦
+            </button>
+        </div>
+        
+        <div id="result" style="display: none;">
+            <div class="hexagrams-container">
+                <!-- 本卦 -->
+                <div class="hexagram-card fade-in">
+                    <h3>📜 本卦</h3>
+                    <div class="numbers">
+                        <span class="number-badge" id="up-gua-num"></span>
+                        <span class="number-badge" id="down-gua-num"></span>
+                    </div>
+                    <div class="hexagram-name" id="ben-gua-name"></div>
+                    <div class="yao-container" id="ben-gua-content"></div>
+                    <div class="info-text">上卦 + 下卦 · 初始之象</div>
+                </div>
+                
+                <!-- 互卦 -->
+                <div class="hexagram-card fade-in">
+                    <h3>🔄 互卦</h3>
+                    <div class="hexagram-name" id="hu-gua-name"></div>
+                    <div class="yao-container" id="hu-gua-content"></div>
+                    <div class="info-text">卦中藏卦 · 变化之机</div>
+                </div>
+                
+                <!-- 变卦 -->
+                <div class="hexagram-card fade-in">
+                    <h3>⚡ 变卦</h3>
+                    <div class="hexagram-name" id="bian-gua-name"></div>
+                    <div class="yao-container" id="bian-gua-content"></div>
+                    <div class="info-text">动爻生变 · 未来之兆</div>
+                </div>
+            </div>
+            
+            <div class="summary fade-in">
+                <h4>📊 卦象总结</h4>
+                <p>本卦：<strong id="summary-ben"></strong></p>
+                <p>互卦：<strong id="summary-hu"></strong></p>
+                <p>变卦：<strong id="summary-bian"></strong></p>
+                <div class="dongyao">动爻：第<span id="dongyao"></span>爻</div>
+                <div class="contact">如需解挂请联系凌云志</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 八卦对应表
+        function getGuaName(num) {
+            const guaMap = {
+                1: "乾", 2: "兑", 3: "离", 4: "震",
+                5: "巽", 6: "坎", 7: "艮", 8: "坤"
+            };
+            return guaMap[num];
+        }
+
+        // 获取八卦的二进制表示
+        function getGuaBinary(num) {
+            const binaryMap = {
+                1: "111", 2: "011", 3: "101", 4: "001",
+                5: "110", 6: "010", 7: "100", 8: "000"
+            };
+            return binaryMap[num];
+        }
+
+        // 绘制爻
+        function drawYao(bit, index, dongyaoPos) {
+            const isActive = (6 - index) === dongyaoPos;
+            const className = bit === "1" ? "yao yang" : "yao yin";
+            const emoji = bit === "1" ? "⚊" : "⚋";
+            const activeStyle = isActive ? ' style="color: #ff6b6b; font-weight: bold;"' : '';
+            return `<div class="${className}"${activeStyle}>${emoji} ${bit === "1" ? "———" : "— —"}</div>`;
+        }
+
+        // 绘制整个卦
+        function drawHexagram(binary, dongyaoPos = -1) {
+            let result = "";
+            for (let i = 0; i < 6; i++) {
+                result += drawYao(binary[i], i, dongyaoPos);
+            }
+            return result;
+        }
+
+        // 获取六十四卦名称
+        function get64GuaName(upGua, downGua) {
+            const guaMap = {
+                "11": "乾为天", "12": "天泽履", "13": "天火同人", "14": "天雷无妄",
+                "15": "天风姤", "16": "天水讼", "17": "天山遁", "18": "天地否",
+                "21": "泽天夬", "22": "兑为泽", "23": "泽火革", "24": "泽雷随",
+                "25": "泽风大过", "26": "泽水困", "27": "泽山咸", "28": "泽地萃",
+                "31": "火天大有", "32": "火泽睽", "33": "离为火", "34": "火雷噬嗑",
+                "35": "火风鼎", "36": "火水未济", "37": "火山旅", "38": "火地晋",
+                "41": "雷天大壮", "42": "雷泽归妹", "43": "雷火丰", "44": "震为雷",
+                "45": "雷风恒", "46": "雷水解", "47": "雷山小过", "48": "雷地豫",
+                "51": "风天小畜", "52": "风泽中孚", "53": "风火家人", "54": "风雷益",
+                "55": "巽为风", "56": "风水涣", "57": "风山渐", "58": "风地观",
+                "61": "水天需", "62": "水泽节", "63": "水火既济", "64": "水雷屯",
+                "65": "水风井", "66": "坎为水", "67": "水山蹇", "68": "水地比",
+                "71": "山天大畜", "72": "山泽损", "73": "山火贲", "74": "山雷颐",
+                "75": "山风蛊", "76": "山水蒙", "77": "艮为山", "78": "山地剥",
+                "81": "地天泰", "82": "地泽临", "83": "地火明夷", "84": "地雷复",
+                "85": "地风升", "86": "地水师", "87": "地山谦", "88": "坤为地"
+            };
+            return guaMap[upGua + downGua] || "未知卦";
+        }
+
+        // 从二进制获取八卦数字
+        function getGuaNumFromBinary(binary) {
+            const binaryMap = {
+                "111": 1, "011": 2, "101": 3, "001": 4,
+                "110": 5, "010": 6, "100": 7, "000": 8
+            };
+            return binaryMap[binary];
+        }
+
+        // 主起卦函数
+        function startDivination() {
+            // 生成随机数
+            const num1 = Math.floor(Math.random() * 8) + 1;
+            const num2 = Math.floor(Math.random() * 8) + 1;
+
+            // 获取上卦和下卦信息
+            const upGuaName = getGuaName(num1);
+            const downGuaName = getGuaName(num2);
+            const upGuaBinary = getGuaBinary(num1);
+            const downGuaBinary = getGuaBinary(num2);
+
+            // 生成本卦
+            const benGuaBinary = upGuaBinary + downGuaBinary;
+            const benGuaName = get64GuaName(num1, num2);
+
+            // 计算互卦
+            const yao2 = benGuaBinary[1];
+            const yao3 = benGuaBinary[2];
+            const yao4 = benGuaBinary[3];
+            const yao5 = benGuaBinary[4];
+
+            const huUpBinary = yao2 + yao3 + yao4;
+            const huDownBinary = yao3 + yao4 + yao5;
+            const huGuaBinary = huUpBinary + huDownBinary;
+
+            const huUpNum = getGuaNumFromBinary(huUpBinary);
+            const huDownNum = getGuaNumFromBinary(huDownBinary);
+            const huGuaName = get64GuaName(huUpNum, huDownNum);
+
+            // 计算变卦
+            const sum = num1 + num2;
+            let dongyao = sum % 6;
+            if (dongyao === 0) dongyao = 6;
+
+            // 变卦：复制本卦，只改变动爻
+            let bianGuaBinary = benGuaBinary;
+            const pos = 6 - dongyao;
+
+            const currentYao = bianGuaBinary[pos];
+            const newYao = currentYao === "1" ? "0" : "1";
+            bianGuaBinary = bianGuaBinary.substring(0, pos) + newYao + bianGuaBinary.substring(pos + 1);
+
+            const bianUpBinary = bianGuaBinary.substring(0, 3);
+            const bianDownBinary = bianGuaBinary.substring(3, 6);
+            const bianUpNum = getGuaNumFromBinary(bianUpBinary);
+            const bianDownNum = getGuaNumFromBinary(bianDownBinary);
+            const bianGuaName = get64GuaName(bianUpNum, bianDownNum);
+
+            // 显示结果
+            document.getElementById('up-gua-num').textContent = `${upGuaName} ${num1}`;
+            document.getElementById('down-gua-num').textContent = `${downGuaName} ${num2}`;
+            document.getElementById('ben-gua-name').textContent = benGuaName;
+            document.getElementById('ben-gua-content').innerHTML = drawHexagram(benGuaBinary);
+
+            document.getElementById('hu-gua-name').textContent = huGuaName;
+            document.getElementById('hu-gua-content').innerHTML = drawHexagram(huGuaBinary);
+
+            document.getElementById('bian-gua-name').textContent = bianGuaName;
+            document.getElementById('bian-gua-content').innerHTML = drawHexagram(bianGuaBinary, dongyao);
+
+            document.getElementById('dongyao').textContent = dongyao;
+            
+            document.getElementById('summary-ben').textContent = benGuaName;
+            document.getElementById('summary-hu').textContent = huGuaName;
+            document.getElementById('summary-bian').textContent = bianGuaName;
+
+            // 显示结果区域
+            document.getElementById('result').style.display = 'block';
+            
+            // 添加动画效果
+            const cards = document.querySelectorAll('.fade-in');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.2}s`;
+            });
+        }
+    </script>
+</body>
+</html>
